@@ -24,3 +24,35 @@ Akka es una librería que implementa el modelo de actores en Scala. Este modelo 
 
 
 ![Captura de pantalla 2024-05-21 082040](https://github.com/Carlosmicael/Thread-Scala/assets/116389799/e1acfb9d-e445-4302-9a0b-221691abd74d)
+
+# Solucion a problemas comunes en la programación concurrente
+
+![image](https://github.com/Carlosmicael/Thread-Scala/assets/116389799/e3dd5db3-228b-4db7-9834-8b3eec7a3105)
+
+## 1. Data Race Condition
+Una condición de carrera ocurre cuando dos o más threads acceden a datos compartidos y tratan de cambiarlos simultáneamente, lo que puede producir resultados indeterminados.
+### Solución
+* Promover el uso de estructuras de datos inmutables que no pueden cambiar una vez creadas, eliminando así las condiciones de carrera.
+* Usando modelo de actores (Akka), cada actor posee su propio estado y sólo puede ser modificado a través de mensajes, asegurando que no hay acceso concurrente no controlado.
+* Usando ZIO STM, las operaciones sobre la memoria compartida son atómicas y transaccionales, asegurando que múltiples threads no puedan causar condiciones de carrera.
+## 2. Deadlock
+Un deadlock ocurre cuando dos o más threads se bloquean mutuamente esperando recursos que los otros tienen, resultando en un ciclo de espera.
+### Solución
+* Evitar bloqueos explícitos. Los actores manejan mensajes de manera asincrónica, eliminando la posibilidad de deadlock por diseño.
+* Las transacciones en ZIO STM son abortables y reintentables, lo que puede prevenir los deadlocks al no mantener bloqueos permanentes.
+## 3. Livelock
+Un livelock es similar a un deadlock, pero los estados de los threads cambian continuamente con respecto a uno otro, sin hacer ningún progreso.
+### Solución
+* Diseñar protocolos de mensajes que aseguren el progreso y evitar respuestas repetitivas entre actores.
+* Asegurar que las transacciones en STM tienen condiciones de progreso y reintentos eficientes.
+## 4. Resource Starvation
+La inanición de recursos ocurre cuando un thread no puede acceder a los recursos necesarios para ejecutar porque otros threads monopolizan estos recursos.
+### Solución
+* Usando Akka, los actores pueden ser configurados con estrategias de planificación que aseguren una asignación justa de recursos.
+* Utilizar colas de trabajo (como Queue en ZIO) para distribuir las tareas de manera justa entre los trabajadores.
+## 5. Priority Inversion
+La inversión de prioridad ocurre cuando un thread de baja prioridad posee un recurso necesario para un thread de alta prioridad, y los threads intermedios impiden al de baja prioridad liberar el recurso.
+### Solución
+* El modelo de actores de Akka evita directamente la inversión de prioridad al manejar la concurrencia sin bloqueos tradicionales.
+*** Proporciona mecanismos que pueden priorizar transacciones, aunque este es un aspecto más avanzado y específico del sistema STM utilizado.**
+
