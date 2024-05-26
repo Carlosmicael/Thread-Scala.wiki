@@ -78,6 +78,70 @@ object Futures_ConcurrenciaScala_Akka {
 Akka es una librería que implementa el modelo de actores en Scala. Este modelo es ventajoso para mantener el estado y protegerlo de la concurrencia, permitiendo soluciones que combinan el modelo de actores con los principios del diseño orientado a objetos (OO).
 * **Modelo de Actores**:Los actores pueden mantener estado y protegerlo, similar a los objetos en OO. Interactúan mediante el intercambio de mensajes, protegiendo su encapsulamiento. Esto permite diseñar soluciones simples y potentes que son fáciles de razonar y mantener.
 
+* **Ejemplo De Concurrencia:**:
+
+```scala
+// Importación de las clases necesarias de Akka
+import akka.actor.typed.{ActorRef, ActorSystem, Behavior}
+import akka.actor.typed.scaladsl.Behaviors
+
+// Define el mensaje para ejecutar una tarea
+object Messages {
+  final case class ExecuteTask(taskId: Int)
+}
+
+// Objeto que representa el sistema de actores para ejecutar tareas
+object Example_ConcurrenciaScalaTodoAka extends App {
+  // Crea el primer sistema de actores
+  val system: ActorSystem[ExecuteTask] = ActorSystem(TaskActor(), "taskActorSystem")
+  // Crea el segundo sistema de actores
+  val system2: ActorSystem[ExecuteTask] = ActorSystem(TaskActor2(), "taskActorSystem")
+  
+  // Envía tres mensajes ExecuteTask a cada sistema de actores
+  (1 to 3).foreach { taskId =>
+    system ! ExecuteTask(taskId)
+    system2 ! ExecuteTask(taskId)
+  }
+  
+  // Espera 4000 milisegundos (4 segundos)
+  Thread.sleep(4000)
+  
+  // Termina ambos sistemas de actores
+  system.terminate()
+  system2.terminate()
+}
+
+// Define el comportamiento del primer actor para ejecutar tareas
+object TaskActor {
+  def apply(): Behavior[ExecuteTask] = {
+    Behaviors.receive { (context, message) =>
+      println(s"Executing task ${message.taskId}") // Imprime el inicio de la tarea
+      val sum=20+4+6 // Realiza alguna operación
+      println(sum) // Imprime el resultado de la operación
+      Thread.sleep(1000) // Simula una tarea que tarda 1 segundo
+      println(s"Task ${message.taskId} completed") // Imprime la finalización de la tarea
+      Behaviors.same // Retorna el mismo comportamiento
+    }
+  }
+}
+
+// Define el comportamiento del segundo actor para ejecutar tareas
+object TaskActor2 {
+  def apply(): Behavior[ExecuteTask] = {
+    Behaviors.receive { (context, message) =>
+      println(s"Executing task_Hilo2 ${message.taskId}") // Imprime el inicio de la tarea
+      val sum = 5+5+5 // Realiza alguna operación
+      println(sum) // Imprime el resultado de la operación
+      Thread.sleep(1000) // Simula una tarea que tarda 1 segundo
+      println(s"Task_Hilo2 ${message.taskId} completed") // Imprime la finalización de la tarea
+      Behaviors.same // Retorna el mismo comportamiento
+    }
+  }
+}
+
+```
+
+
 ![image](https://github.com/Carlosmicael/Thread-Scala/assets/116389799/8c7454d8-4402-46e4-aa5e-92fc85ce0428)
 
 # Diferencias y Similitudes entre Java y Scala
