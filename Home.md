@@ -271,6 +271,75 @@ Un deadlock ocurre cuando dos o más threads se bloquean mutuamente esperando re
 ### Solución
 * Evitar bloqueos explícitos. Los actores manejan mensajes de manera asincrónica, eliminando la posibilidad de deadlock por diseño.
 * Las transacciones en ZIO STM son abortables y reintentables, lo que puede prevenir los deadlocks al no mantener bloqueos permanentes.
+
+* **Ejemplo Utilizando Akka:**
+
+```scala
+import akka.actor._ // Importa las clases necesarias de Akka
+
+// Define el actor ActorA que maneja el recurso A
+class ActorA extends Actor {
+  var resourceA: Int = 0 // Inicializa el recurso A en 0
+
+  // Define el comportamiento del actor
+  def receive: Receive = {
+    case IncrementA => // Mensaje para incrementar el recurso A
+      resourceA += 1 // Incrementa el recurso A en 1
+      println(s"ActorA: Incrementando recurso A a $resourceA") // Imprime el mensaje de incremento del recurso A
+      sender() ! Ack // Envía una confirmación al remitente
+    case GetResourceA => // Mensaje para obtener el valor del recurso A
+      sender() ! ResourceAValue(resourceA) // Envía el valor del recurso A al remitente
+  }
+}
+
+// Define el actor ActorB que maneja el recurso B
+class ActorB extends Actor {
+  var resourceB: Int = 0 // Inicializa el recurso B en 0
+
+  // Define el comportamiento del actor
+  def receive: Receive = {
+    case IncrementB => // Mensaje para incrementar el recurso B
+      resourceB += 1 // Incrementa el recurso B en 1
+      println(s"ActorB: Incrementando recurso B a $resourceB") // Imprime el mensaje de incremento del recurso B
+      sender() ! Ack // Envía una confirmación al remitente
+    case GetResourceB => // Mensaje para obtener el valor del recurso B
+      sender() ! ResourceBValue(resourceB) // Envía el valor del recurso B al remitente
+  }
+}
+
+// Define los mensajes utilizados por los actores
+case object IncrementA // Mensaje para incrementar el recurso A
+case object IncrementB // Mensaje para incrementar el recurso B
+case object GetResourceA // Mensaje para obtener el valor del recurso A
+case object GetResourceB // Mensaje para obtener el valor del recurso B
+case object Ack // Confirmación de recepción del mensaje
+case class ResourceAValue(value: Int) // Valor del recurso A
+case class ResourceBValue(value: Int) // Valor del recurso B
+
+// Define el objeto principal que ejecuta el ejemplo de deadlock
+object AkkaDeadlockExample extends App {
+  val system = ActorSystem("DeadlockSystem") // Crea el sistema de actores
+
+  // Crea las instancias de los actores ActorA y ActorB
+  private val actorA = system.actorOf(Props[ActorA], "actorA")
+  private val actorB = system.actorOf(Props[ActorB], "actorB")
+
+  // Envía mensajes para incrementar los recursos A y B
+  actorA ! IncrementA
+  actorB ! IncrementB
+
+  // Envía mensajes para obtener los valores de los recursos A y B
+  actorA ! GetResourceA
+  actorB ! GetResourceB
+
+  // Termina el sistema de actores
+  system.terminate()
+}
+
+```
+
+
+
 ## 3. Livelock
 Un livelock es similar a un deadlock, pero los estados de los threads cambian continuamente con respecto a uno otro, sin hacer ningún progreso.
 ### Solución
@@ -281,9 +350,120 @@ La inanición de recursos ocurre cuando un thread no puede acceder a los recurso
 ### Solución
 * Usando Akka, los actores pueden ser configurados con estrategias de planificación que aseguren una asignación justa de recursos.
 * Utilizar colas de trabajo (como Queue en ZIO) para distribuir las tareas de manera justa entre los trabajadores.
+
+* **Ejemplo Utilizando Akka para la concurrencia:**
+
+```scala
+import akka.actor._ // Importa las clases necesarias de Akka
+
+// Define el actor Resource que representa el recurso compartido
+class Resource extends Actor {
+  def receive: Receive = {
+    case Request => // Mensaje para solicitar el recurso
+      println(s"Resource: Recibida solicitud de ${sender()}") // Imprime un mensaje indicando la solicitud y quién la envió
+      Thread.sleep(100) // Simula un proceso de solicitud que tarda 100 milisegundos
+      sender() ! Done // Envía un mensaje de confirmación al remitente
+
+    case Release => // Mensaje para liberar el recurso
+      println("Resource: Recurso liberado y disponible nuevamente") // Imprime un mensaje indicando que el recurso ha sido liberado
+  }
+}
+
+// Define el actor Worker que representa el trabajador que solicita y libera el recurso
+class Worker(resource: ActorRef) extends Actor {
+  def receive: Receive = {
+    case Request => // Mensaje para solicitar el recurso
+      println(s"Worker: Solicitando recurso a ${resource}") // Imprime un mensaje indicando que el trabajador está solicitando el recurso
+      resource ! Request // Envía un mensaje de solicitud al recurso
+
+    case Done => // Mensaje de confirmación de que la tarea se ha completado
+      println("Worker: Proceso completado, liberando recurso") // Imprime un mensaje indicando que la tarea ha sido completada
+      resource ! Release // Envía un mensaje para liberar el recurso
+  }
+}
+
+// Define los mensajes utilizados por los actores
+case object Request // Mensaje para solicitar el recurso
+case object Release // Mensaje para liberar el recurso
+case object Done // Mensaje de confirmación de tarea completada
+
+// Define el objeto principal que ejecuta el ejemplo de solución a Resource Starvation
+object ResourceStarvationSolution extends App {
+  val system = ActorSystem("ResourceStarvationSystem") // Crea el sistema de actores
+
+  // Crea las instancias de los actores Resource y tres instancias de Worker que comparten el mismo recurso
+  private val resource = system.actorOf(Props[Resource], "resource")
+  private val worker1 = system.actorOf(Props(new Worker(resource)), "worker1")
+  private val worker2 = system.actorOf(Props(new Worker(resource)), "worker2")
+  private val worker3 = system.actorOf(Props(new Worker(resource)), "worker3")
+
+  // Envía mensajes de solicitud de recurso a los trabajadores
+  worker1 ! Request
+  worker2 ! Request
+  worker3 ! Request
+}
+
+```
+
+
+
+
 ## 5. Priority Inversion
 La inversión de prioridad ocurre cuando un thread de baja prioridad posee un recurso necesario para un thread de alta prioridad, y los threads intermedios impiden al de baja prioridad liberar el recurso.
 ### Solución
 * El modelo de actores de Akka evita directamente la inversión de prioridad al manejar la concurrencia sin bloqueos tradicionales.
 *** Proporciona mecanismos que pueden priorizar transacciones, aunque este es un aspecto más avanzado y específico del sistema STM utilizado.**
 
+* **Ejemplo Utilizando Akka:**
+
+```scala
+import akka.actor._ // Importa las clases necesarias de Akka
+
+// Define los mensajes utilizados por los actores para representar diferentes prioridades
+case object HighPriorityMessage // Mensaje de alta prioridad
+case object MediumPriorityMessage // Mensaje de media prioridad
+case object LowPriorityMessage // Mensaje de baja prioridad
+
+// Define el actor que maneja los mensajes de baja prioridad
+class LowPriorityActor extends Actor {
+  def receive: Receive = {
+    case LowPriorityMessage => // Maneja el mensaje de baja prioridad
+      println("LowPriorityActor: Procesando mensaje de baja prioridad") // Imprime un mensaje indicando que está procesando el mensaje
+      sender() ! Done // Envía un mensaje de confirmación al remitente
+  }
+}
+
+// Define el actor que maneja los mensajes de media prioridad
+class MediumPriorityActor extends Actor {
+  def receive: Receive = {
+    case MediumPriorityMessage => // Maneja el mensaje de media prioridad
+      println("MediumPriorityActor: Procesando mensaje de media prioridad") // Imprime un mensaje indicando que está procesando el mensaje
+      sender() ! Done // Envía un mensaje de confirmación al remitente
+  }
+}
+
+// Define el actor que maneja los mensajes de alta prioridad
+class HighPriorityActor(mediumPriorityActor: ActorRef) extends Actor {
+  def receive: Receive = {
+    case HighPriorityMessage => // Maneja el mensaje de alta prioridad
+      println("HighPriorityActor: Procesando mensaje de alta prioridad") // Imprime un mensaje indicando que está procesando el mensaje
+      mediumPriorityActor ! MediumPriorityMessage // Envía un mensaje de media prioridad al actor de media prioridad
+      sender() ! Done // Envía un mensaje de confirmación al remitente
+  }
+}
+
+// Define el objeto principal que ejecuta el ejemplo de solución a Priority Inversion
+object PriorityInversionSolution extends App {
+  val system = ActorSystem("PriorityInversionSystem") // Crea el sistema de actores
+
+  // Crea instancias de los actores de baja, media y alta prioridad
+  private val lowPriorityActor = system.actorOf(Props[LowPriorityActor], "lowPriorityActor")
+  private val mediumPriorityActor = system.actorOf(Props[MediumPriorityActor], "mediumPriorityActor")
+  private val highPriorityActor = system.actorOf(Props(new HighPriorityActor(mediumPriorityActor)), "highPriorityActor")
+
+  // Envía un mensaje de alta prioridad al actor de alta prioridad
+  highPriorityActor ! HighPriorityMessage
+  // Envía un mensaje de baja prioridad al actor de baja prioridad
+  lowPriorityActor ! LowPriorityMessage
+}
+```
