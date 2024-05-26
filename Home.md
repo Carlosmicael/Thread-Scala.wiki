@@ -16,29 +16,63 @@ Un Futuro en Scala es un objeto que contendrá un valor que posiblemente aún no
 * **Ejemplo:**
 
 ```scala
-class MyActor extends Actor {
-  def receive: Receive = {
-    case "Hola" =>
-      println("¡Hola desde MyActor!")
-    case "Adiós" =>
-      println("Adiós desde MyActor")
-      context.stop(self)
+// Importación de las clases necesarias para trabajar con futures y promesas
+import scala.concurrent.{Promise, Future, Await}
+import scala.concurrent.duration._
+
+object Futures_ConcurrenciaScala_Akka {
+  // Definición del método main
+  def main(args: Array[String]): Unit = {
+    // Definición de la primera función que simula una tarea
+    def function1(): Int = {
+      println("Starting function 1") // Mensaje indicando el inicio de la tarea 1
+      Thread.sleep(1000) // Simulación de una tarea que tarda 1 segundo
+      println("Completed function 1") // Mensaje indicando la finalización de la tarea 1
+      1 // Retorna un valor
+    }
+
+    // Definición de la segunda función que simula otra tarea
+    def function2(): Int = {
+      println("Starting function 2") // Mensaje indicando el inicio de la tarea 2
+      Thread.sleep(1000) // Simulación de una tarea que tarda 1 segundo
+      println("Completed function 2") // Mensaje indicando la finalización de la tarea 2
+      2 // Retorna un valor
+    }
+
+    // Creación de dos promesas para almacenar los resultados de las funciones
+    val promise1 = Promise[Int]() // Promesa para la función 1
+    val promise2 = Promise[Int]() // Promesa para la función 2
+
+    // Ejecución de la primera función en un future
+    val future1: Future[Int] = Future {
+      val result = function1() // Llamada a la función 1
+      promise1.success(result) // Se completa la promesa con el resultado de la función
+      result // Se retorna el resultado
+    }
+
+    // Ejecución de la segunda función en un future
+    val future2: Future[Int] = Future {
+      val result = function2() // Llamada a la función 2
+      promise2.success(result) // Se completa la promesa con el resultado de la función
+      result // Se retorna el resultado
+    }
+
+    // Combinación de los resultados de las promesas en un future combinado
+    val combinedFuture = for {
+      result1 <- promise1.future // Se espera el resultado de la promesa 1
+      result2 <- promise2.future // Se espera el resultado de la promesa 2
+    } yield (result1, result2) // Se combinan los resultados en una tupla
+
+    // Se espera a que el future combinado se complete y se obtienen los resultados
+    val results = Await.result(combinedFuture, Duration.Inf)
+
+    // Impresión de los resultados obtenidos
+    println(s"Function 1 result: ${results._1}") // Se imprime el resultado de la función 1
+    println(s"Function 2 result: ${results._2}") // Se imprime el resultado de la función 2
   }
 }
- val system = ActorSystem("EjemploSystem")
- val myActor = system.actorOf(Props[MyActor], "MiActor")
- myActor ! "Hola"
- myActor ! "Adiós"
- system.terminate()
+
 ```
-
-
-
-
-
-
-
-
 
 ## Actores en Scala y Akka
 Akka es una librería que implementa el modelo de actores en Scala. Este modelo es ventajoso para mantener el estado y protegerlo de la concurrencia, permitiendo soluciones que combinan el modelo de actores con los principios del diseño orientado a objetos (OO).
