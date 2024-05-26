@@ -412,7 +412,7 @@ object ResourceStarvationSolution extends App {
 La inversión de prioridad ocurre cuando un thread de baja prioridad posee un recurso necesario para un thread de alta prioridad, y los threads intermedios impiden al de baja prioridad liberar el recurso.
 ### Solución
 * El modelo de actores de Akka evita directamente la inversión de prioridad al manejar la concurrencia sin bloqueos tradicionales.
-*** Proporciona mecanismos que pueden priorizar transacciones, aunque este es un aspecto más avanzado y específico del sistema STM utilizado.**
+  Proporciona mecanismos que pueden priorizar transacciones, aunque este es un aspecto más avanzado y específico del sistema STM utilizado.
 
 * **Ejemplo Utilizando Akka:**
 
