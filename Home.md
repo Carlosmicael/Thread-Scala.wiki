@@ -213,6 +213,59 @@ Una condición de carrera ocurre cuando dos o más threads acceden a datos compa
 * Promover el uso de estructuras de datos inmutables que no pueden cambiar una vez creadas, eliminando así las condiciones de carrera.
 * Usando modelo de actores (Akka), cada actor posee su propio estado y sólo puede ser modificado a través de mensajes, asegurando que no hay acceso concurrente no controlado.
 * Usando ZIO STM, las operaciones sobre la memoria compartida son atómicas y transaccionales, asegurando que múltiples threads no puedan causar condiciones de carrera.
+
+* **Ejemplo utilizando concurrencia en Akka:**
+
+```scala
+import akka.actor.{Actor, ActorSystem, Props} // Importa las clases necesarias de Akka
+import akka.pattern.ask // Importa la función de ask para enviar mensajes a los actores y recibir respuestas
+import akka.util.Timeout // Importa la clase Timeout para establecer un tiempo de espera
+import scala.concurrent.duration._ // Importa las clases de duración de Scala para manejar el tiempo
+
+// Define un actor que maneja el estado del contador y procesa los mensajes para modificarlo
+class CounterActor extends Actor {
+  var counter: Int = 1 // Inicializa el contador en 1
+
+  // Implementa el comportamiento del actor
+  def receive: Receive = {
+    case CounterActor.Increment => // Mensaje para incrementar el contador
+      counter += 1 // Incrementa el contador en 1
+    case CounterActor.Decrement => // Mensaje para decrementar el contador
+      counter -= 1 // Decrementa el contador en 1
+    case CounterActor.GetValue => // Mensaje para obtener el valor actual del contador
+      sender() ! counter // Envía el valor actual del contador de vuelta al remitente
+  }
+}
+
+// Define los mensajes como objetos en el ámbito del objeto CounterActor
+object CounterActor {
+  case object Increment // Mensaje para incrementar el contador
+  case object Decrement // Mensaje para decrementar el contador
+  case object GetValue // Mensaje para obtener el valor actual del contador
+}
+
+// Define el objeto principal que ejecuta el ejemplo de uso del actor
+object AkkaActorExample extends App {
+  val system = ActorSystem("CounterSystem") // Crea el sistema de actores
+  private val counterActor = system.actorOf(Props[CounterActor], "counterActor") // Crea una instancia del actor CounterActor
+  counterActor ! CounterActor.Increment // Envía un mensaje para incrementar el contador
+  counterActor ! CounterActor.Increment // Envía un mensaje para incrementar el contador
+  counterActor ! CounterActor.Decrement // Envía un mensaje para decrementar el contador
+  counterActor ! CounterActor.GetValue // Envía un mensaje para obtener el valor actual del contador
+  implicit val timeout: Timeout = Timeout(5.seconds) // Establece un tiempo de espera para las operaciones asincrónicas
+  import system.dispatcher // Importa el ejecutor del sistema de actores para gestionar operaciones asincrónicas
+  val result = counterActor ? CounterActor.GetValue // Envía una pregunta para obtener el valor actual del contador
+  result.onComplete { value => // Maneja la respuesta recibida asincrónicamente
+    println(s"Valor final del contador: ${value.get}") // Imprime el valor final del contador obtenido en la respuesta
+    system.terminate() // Termina el sistema de actores después de obtener el resultado
+  }
+}
+
+```
+
+
+
+
 ## 2. Deadlock
 Un deadlock ocurre cuando dos o más threads se bloquean mutuamente esperando recursos que los otros tienen, resultando en un ciclo de espera.
 ### Solución
