@@ -12,6 +12,34 @@ Un Futuro en Scala es un objeto que contendrá un valor que posiblemente aún no
 
 * **Uso de Futuros**: Los Futuros se utilizan para manejar asincronía. Se pueden componer y manipular usando funciones como map y flatMap. Los Futuros en Scala pueden estar en tres estados: incompleto, completado con éxito o completado con error.
 
+
+* **Ejemplo:**
+
+```scala
+class MyActor extends Actor {
+  def receive: Receive = {
+    case "Hola" =>
+      println("¡Hola desde MyActor!")
+    case "Adiós" =>
+      println("Adiós desde MyActor")
+      context.stop(self)
+  }
+}
+ val system = ActorSystem("EjemploSystem")
+ val myActor = system.actorOf(Props[MyActor], "MiActor")
+ myActor ! "Hola"
+ myActor ! "Adiós"
+ system.terminate()
+```
+
+
+
+
+
+
+
+
+
 ## Actores en Scala y Akka
 Akka es una librería que implementa el modelo de actores en Scala. Este modelo es ventajoso para mantener el estado y protegerlo de la concurrencia, permitiendo soluciones que combinan el modelo de actores con los principios del diseño orientado a objetos (OO).
 * **Modelo de Actores**:Los actores pueden mantener estado y protegerlo, similar a los objetos en OO. Interactúan mediante el intercambio de mensajes, protegiendo su encapsulamiento. Esto permite diseñar soluciones simples y potentes que son fáciles de razonar y mantener.
