@@ -75,10 +75,10 @@ object Futures_ConcurrenciaScala_Akka {
 ```
 
 ## Actores en Scala y Akka
-Akka es una librería que implementa el modelo de actores en Scala. Este modelo es ventajoso para mantener el estado y protegerlo de la concurrencia, permitiendo soluciones que combinan el modelo de actores con los principios del diseño orientado a objetos (OO).
-* **Modelo de Actores**:Los actores pueden mantener estado y protegerlo, similar a los objetos en OO. Interactúan mediante el intercambio de mensajes, protegiendo su encapsulamiento. Esto permite diseñar soluciones simples y potentes que son fáciles de razonar y mantener.
+Akka es una librería que implementa el modelo de actores en Scala. Este modelo es ventajoso para mantener el estado y protegerlo de la concurrencia, permitiendo soluciones que combinan el modelo de actores con los principios del diseño orientado a objetos (POO).
+* **Modelo de Actores**:Los actores pueden mantener estado y protegerlo, similar a los objetos en POO. Interactúan mediante el intercambio de mensajes, protegiendo su encapsulamiento. Esto permite diseñar soluciones simples y potentes que son fáciles de razonar y mantener.
 
-* **Ejemplo De Concurrencia:**:
+* **Ejemplo De Concurrencia:**
 
 ```scala
 // Importación de las clases necesarias de Akka
@@ -141,6 +141,55 @@ object TaskActor2 {
 
 ```
 
+
+## Colecciones Paralelas
+Las colecciones paralelas en Scala son estructuras de datos que permiten realizar operaciones en paralelo en los elementos de la colección. Estas colecciones aprovechan la concurrencia y los múltiples núcleos de la CPU para mejorar el rendimiento al procesar grandes conjuntos de datos.
+Las colecciones paralelas funcionan dividiendo el trabajo en varios subconjuntos y ejecutando estas operaciones en paralelo en diferentes hilos o núcleos de CPU. Posteriormente, los resultados parciales se combinan eficientemente para obtener el resultado final Algunas colecciones paralelas en Scala incluyen  * **ParSeq**, * **ParVector**,* **ParArray**, entre otras.  
+
+* **Ejemplo De Coleccion Paralela:**
+
+```scala
+import scala.concurrent.duration._ // Importa las clases de duración de Scala para manejar el tiempo
+
+object ParallelVsSequentialExample {
+  def main(args: Array[String]): Unit = {
+    val list = (1 to 1000000).toList // Crea una lista de números del 1 al 1,000,000
+
+    def complexOperation(n: Int): Int = { // Define una función que realiza una operación compleja en un número entero
+      var result = 0.0
+      for (i <- 1 to 1000) {
+        result += Math.sqrt(n + i)
+      }
+      result.toInt
+    }
+
+    def measureTime[T](block: => T): Long = { // Define una función para medir el tiempo de ejecución de una operación
+      val startTime = System.nanoTime() // Registra el tiempo de inicio de la operación
+      block // Ejecuta la operación
+      val endTime = System.nanoTime() // Registra el tiempo de finalización de la operación
+      (endTime - startTime).nanos.toMillis // Calcula la duración de la operación en milisegundos
+    }
+
+    val durationSeq = (1 to 5).map { _ => // Realiza 5 iteraciones
+      measureTime { // Mide el tiempo de ejecución de la siguiente operación
+        val filteredSeq = list.filter(_ % 2 == 0).map(complexOperation) // Filtra y mapea la lista secuencialmente
+      }
+    }.sum / 5 // Calcula el tiempo promedio de ejecución de las 5 iteraciones
+
+    val parallelList = list.par // Convierte la lista en una colección paralela
+
+    val durationPar = (1 to 5).map { _ => // Realiza 5 iteraciones
+      measureTime { // Mide el tiempo de ejecución de la siguiente operación
+        val filteredPar = parallelList.filter(_ % 2 == 0).map(complexOperation) // Filtra y mapea la lista de forma paralela
+      }
+    }.sum / 5 // Calcula el tiempo promedio de ejecución de las 5 iteraciones
+
+    println(s"Tiempo de ejecución secuencial: $durationSeq ms") // Imprime el tiempo promedio de ejecución secuencial
+    println(s"Tiempo de ejecución paralelo: $durationPar ms") // Imprime el tiempo promedio de ejecución paralelo
+  }
+}
+
+```
 
 ![image](https://github.com/Carlosmicael/Thread-Scala/assets/116389799/8c7454d8-4402-46e4-aa5e-92fc85ce0428)
 
