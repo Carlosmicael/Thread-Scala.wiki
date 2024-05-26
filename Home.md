@@ -144,7 +144,7 @@ object TaskActor2 {
 
 ## Colecciones Paralelas
 Las colecciones paralelas en Scala son estructuras de datos que permiten realizar operaciones en paralelo en los elementos de la colección. Estas colecciones aprovechan la concurrencia y los múltiples núcleos de la CPU para mejorar el rendimiento al procesar grandes conjuntos de datos.
-Las colecciones paralelas funcionan dividiendo el trabajo en varios subconjuntos y ejecutando estas operaciones en paralelo en diferentes hilos o núcleos de CPU. Posteriormente, los resultados parciales se combinan eficientemente para obtener el resultado final Algunas colecciones paralelas en Scala incluyen  * **ParSeq**, * **ParVector**,* **ParArray**, entre otras.  
+Las colecciones paralelas funcionan dividiendo el trabajo en varios subconjuntos y ejecutando estas operaciones en paralelo en diferentes hilos o núcleos de CPU. Posteriormente, los resultados parciales se combinan eficientemente para obtener el resultado final Algunas colecciones paralelas en Scala incluyen => ParSeq,ParVector,ParArray, entre otras.  
 
 * **Ejemplo De Coleccion Paralela:**
 
@@ -190,6 +190,9 @@ object ParallelVsSequentialExample {
 }
 
 ```
+
+
+
 
 ![image](https://github.com/Carlosmicael/Thread-Scala/assets/116389799/8c7454d8-4402-46e4-aa5e-92fc85ce0428)
 
